@@ -27,22 +27,31 @@ jobs:
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Compilar proyecto web y enlazar scripts en index.html
+      - name: Activar modo SPA en vite.config.ts y compilar
         run: |
+          cat << 'EOF' > vite.config.ts
+          import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+
+          export default defineConfig({
+            tanstackStart: {
+              spa: {
+                enabled: true,
+              },
+            },
+          });
+          EOF
           npm run build
-          mkdir -p dist
-          if [ -d ".output/public" ]; then
-            cp -r .output/public/* dist/
-          fi
-          if [ ! -f "dist/index.html" ]; then
-            JS_FILES=$(find dist -name "*.js" | sed 's|^dist/|./|' | awk '{print "<script type=\"module\" src=\""$1"\"></script>"}' | tr '\n' ' ')
-            CSS_FILES=$(find dist -name "*.css" | sed 's|^dist/|./|' | awk '{print "<link rel=\"stylesheet\" href=\""$1"\">"}' | tr '\n' ' ')
-            echo "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MP4toGIF</title>$CSS_FILES</head><body><div id=\"root\"></div>$JS_FILES</body></html>" > dist/index.html
-          fi
 
       - name: Inicializar Android con Capacitor y compilar APK
         run: |
-          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir dist || true
+          WEB_DIR=$(find . -name "index.html" -not -path "./node_modules/*" -not -path "./public/*" | head -n 1 | xargs -r dirname | sed 's|^\./||')
+          if [ -z "$WEB_DIR" ]; then
+            echo "ERROR: No se generó index.html. Archivos en .output:"
+            find .output -maxdepth 3 || true
+            exit 1
+          fi
+          echo "Carpeta SPA detectada en: $WEB_DIR"
+          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir "$WEB_DIR" || true
           npx cap add android || true
           npx cap sync android
           cat << 'EOF' >> android/app/build.gradle
