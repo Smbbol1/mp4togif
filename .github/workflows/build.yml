@@ -16,17 +16,27 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          # Quitamos cache: 'gradle' temporalmente para evitar el error si está en subcarpeta
 
-      - name: Build Signed Debug APK
-        working-directory: ./android  # <--- CAMBIA ESTO por el nombre real de tu carpeta
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Localizar proyecto Android y compilar APK
         run: |
+          GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "ERROR: No se encontró gradlew en el repositorio. Archivos actuales:"
+            ls -la
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+          echo "Proyecto encontrado en: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           chmod +x ./gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -Pandroid.injected.build.abi=arm64-v8a
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MP4toGIF-debug-arm64-v8a
-          path: android/app/build/outputs/apk/debug/*.apk # <--- Ajusta la ruta aquí también
+          path: "**/build/outputs/apk/debug/*.apk"
           if-no-files-found: error
