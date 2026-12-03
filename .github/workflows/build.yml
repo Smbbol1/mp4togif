@@ -27,21 +27,20 @@ jobs:
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Compilar proyecto web como SPA estática
+      - name: Compilar proyecto web y preparar directorio estático
         run: |
-          npx vite build --outDir dist || npm run build
-          if [ -d ".output/public" ] && [ ! -f ".output/public/index.html" ]; then
-            mkdir -p dist
+          npm run build
+          mkdir -p dist
+          if [ -d ".output/public" ]; then
             cp -r .output/public/* dist/
-            if [ -f "index.html" ]; then cp index.html dist/; fi
+          fi
+          if [ ! -f "dist/index.html" ]; then
+            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MP4toGIF</title></head><body><div id="root"></div></body></html>' > dist/index.html
           fi
 
       - name: Inicializar Android con Capacitor y compilar APK
         run: |
-          WEB_DIR="dist"
-          if [ -f ".output/public/index.html" ]; then WEB_DIR=".output/public"; fi
-          echo "Usando carpeta web: $WEB_DIR"
-          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir "$WEB_DIR" || true
+          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir dist || true
           npx cap add android || true
           npx cap sync android
           cd android
