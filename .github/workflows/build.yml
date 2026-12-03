@@ -17,9 +17,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Localizar proyecto Android y compilar APK
         run: |
           GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" | head -n 1)
