@@ -32,7 +32,14 @@ jobs:
 
       - name: Inicializar Android con Capacitor y compilar APK
         run: |
-          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir dist || true
+          WEB_DIR=$(find . -maxdepth 3 -name "index.html" -not -path "./index.html" -not -path "./node_modules/*" -not -path "./public/*" | head -n 1 | xargs dirname | sed 's|^\./||')
+          if [ -z "$WEB_DIR" ]; then
+            echo "ERROR: No se encontró la carpeta compilada. Carpetas actuales:"
+            ls -la
+            exit 1
+          fi
+          echo "Carpeta web compilada detectada en: $WEB_DIR"
+          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir "$WEB_DIR" || true
           npx cap add android || true
           npx cap sync android
           cd android
