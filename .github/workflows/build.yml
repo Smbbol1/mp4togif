@@ -41,17 +41,11 @@ jobs:
           });
           EOF
           npm run build
+          cp .output/public/_shell.html .output/public/index.html
 
       - name: Inicializar Android con Capacitor y compilar APK
         run: |
-          WEB_DIR=$(find . -name "index.html" -not -path "./node_modules/*" -not -path "./public/*" | head -n 1 | xargs -r dirname | sed 's|^\./||')
-          if [ -z "$WEB_DIR" ]; then
-            echo "ERROR: No se generó index.html. Archivos en .output:"
-            find .output -maxdepth 3 || true
-            exit 1
-          fi
-          echo "Carpeta SPA detectada en: $WEB_DIR"
-          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir "$WEB_DIR" || true
+          npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir .output/public || true
           npx cap add android || true
           npx cap sync android
           cat << 'EOF' >> android/app/build.gradle
