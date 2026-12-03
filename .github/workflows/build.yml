@@ -27,18 +27,17 @@ jobs:
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Compilar proyecto web (Vite)
+      - name: Compilar proyecto web
         run: npm run build
 
       - name: Inicializar Android con Capacitor y compilar APK
         run: |
-          WEB_DIR=$(find . -maxdepth 3 -name "index.html" -not -path "./index.html" -not -path "./node_modules/*" -not -path "./public/*" | head -n 1 | xargs dirname | sed 's|^\./||')
-          if [ -z "$WEB_DIR" ]; then
-            echo "ERROR: No se encontró la carpeta compilada. Carpetas actuales:"
-            ls -la
-            exit 1
+          if [ -d ".output/public" ]; then
+            WEB_DIR=".output/public"
+          else
+            WEB_DIR=$(find . -name "index.html" -not -path "./index.html" -not -path "./node_modules/*" -not -path "./public/*" | head -n 1 | xargs -r dirname | sed 's|^\./||')
           fi
-          echo "Carpeta web compilada detectada en: $WEB_DIR"
+          echo "Usando carpeta web: $WEB_DIR"
           npx cap init "MP4toGIF" "com.smbbol1.mp4togif" --web-dir "$WEB_DIR" || true
           npx cap add android || true
           npx cap sync android
