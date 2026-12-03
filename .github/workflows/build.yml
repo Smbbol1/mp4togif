@@ -27,7 +27,7 @@ jobs:
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Compilar proyecto web y preparar directorio estático
+      - name: Compilar proyecto web y enlazar scripts en index.html
         run: |
           npm run build
           mkdir -p dist
@@ -35,7 +35,9 @@ jobs:
             cp -r .output/public/* dist/
           fi
           if [ ! -f "dist/index.html" ]; then
-            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MP4toGIF</title></head><body><div id="root"></div></body></html>' > dist/index.html
+            JS_FILES=$(find dist -name "*.js" | sed 's|^dist/|./|' | awk '{print "<script type=\"module\" src=\""$1"\"></script>"}' | tr '\n' ' ')
+            CSS_FILES=$(find dist -name "*.css" | sed 's|^dist/|./|' | awk '{print "<link rel=\"stylesheet\" href=\""$1"\">"}' | tr '\n' ' ')
+            echo "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MP4toGIF</title>$CSS_FILES</head><body><div id=\"root\"></div>$JS_FILES</body></html>" > dist/index.html
           fi
 
       - name: Inicializar Android con Capacitor y compilar APK
